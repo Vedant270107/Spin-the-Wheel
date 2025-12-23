@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spin Wheel</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background: #1a1a2e;
+            color: white;
+            height: 100vh;
+            margin: 0;
+            justify-content: center;
+        }
+
+        .wheel-container {
+            position: relative;
+            width: 450px;
+            height: 450px;
+            margin-bottom: 30px;
+        }
+
+        #wheel {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            border: 8px solid #16213e;
+            transition: transform 4s cubic-bezier(0.15, 0, 0.15, 1);
+        }
+
+        .pointer {
+            position: absolute;
+            top: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 20px solid transparent;
+            border-right: 20px solid transparent;
+            border-top: 40px solid #e94560;
+            z-index: 10;
+        }
+
+        #spinBtn {
+            padding: 15px 60px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            cursor: pointer;
+            background: #e94560;
+            border: none;
+            color: white;
+            border-radius: 50px;
+        }
+
+        #result {
+            margin-top: 20px;
+            font-size: 2rem;
+            min-height: 50px;
+            font-weight: bold;
+            color: #e94560;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="wheel-container">
+        <div class="pointer"></div>
+        <canvas id="wheel"></canvas>
+    </div>
+
+    <button id="spinBtn" onclick="spinWheel()">SPIN!</button>
+    <div id="result"></div>
+
+    <script>
+        const participants = ["Aryan Mistri", "Harshil", "Neeraj", "Rudra", "Vedant", "Aryan Solanki", "Pravin", "Jigar"];
+        const targetWinners = ["Jigar", "Pravin", "Aryan Mistri"];
+
+        const canvas = document.getElementById('wheel');
+        const ctx = canvas.getContext('2d');
+        const resultDiv = document.getElementById('result');
+        const spinBtn = document.getElementById('spinBtn');
+
+        let currentRotation = 0;
+
+        function drawWheel() {
+            const size = 450;
+            canvas.width = size;
+            canvas.height = size;
+            const center = size / 2;
+            const sliceAngle = (2 * Math.PI) / participants.length;
+
+            participants.forEach((name, i) => {
+                const angle = i * sliceAngle;
+
+                ctx.beginPath();
+                ctx.fillStyle = i % 2 === 0 ? "#0f3460" : "#16213e";
+                ctx.moveTo(center, center);
+                ctx.arc(center, center, center, angle, angle + sliceAngle);
+                ctx.lineTo(center, center);
+                ctx.fill();
+
+                ctx.save();
+                ctx.translate(center, center);
+                ctx.rotate(angle + sliceAngle / 2);
+                ctx.textAlign = "right";
+                ctx.fillStyle = "white";
+                ctx.font = "bold 18px Arial";
+                ctx.fillText(name, center - 30, 8);
+                ctx.restore();
+            });
+        }
+
+        function spinWheel() {
+            spinBtn.disabled = true;
+            resultDiv.innerText = "";
+
+            const winnerName = targetWinners[Math.floor(Math.random() * targetWinners.length)];
+            const winnerIndex = participants.indexOf(winnerName);
+
+            const sliceDeg = 360 / participants.length;
+
+            const winnerSliceCenter = (winnerIndex * sliceDeg) + (sliceDeg / 2);
+
+            const rotationToTarget = 270 - winnerSliceCenter;
+
+            const extraSpins = 360 * 10;
+
+            const currentActualRotation = currentRotation % 360;
+            const finalRotation = extraSpins + rotationToTarget - currentActualRotation;
+
+            currentRotation += finalRotation;
+            canvas.style.transform = `rotate(${currentRotation}deg)`;
+
+            setTimeout(() => {
+                resultDiv.innerText = "Winner: " + winnerName;
+                spinBtn.disabled = false;
+            }, 4000);
+        }
+
+        drawWheel();
+    </script>
+</body>
+
+</html>
